@@ -1009,8 +1009,8 @@ int main(void) {
         printf("\n1 - посмотреть базу до сортировки\n");
         printf("2 - посмотреть базу после сортировки (метод Хоара)\n");
         printf("3 - поиск по дате рождения (год / месяц+год / день+месяц+год)\n");
-        printf("7 - ДБД: дерево по ФИО из записей поиска по ФИО\n");
-        printf("8 - кодирование базы: код Шеннона (E=2)\n");
+        printf("4 - ДБД: дерево по ФИО из записей поиска по ФИО\n");
+        printf("5 - кодирование базы: код Шеннона (E=2)\n");
         printf("0 - выход\n");
         printf("Выбор: ");
 
@@ -1037,9 +1037,9 @@ int main(void) {
                 sorted = 1;
             }
             search_by_date(idx_sorted, n);
-        } else if (choice == '7') {
+        } else if (choice == '4') {
             build_tree_by_fio(idx_sorted, n);
-        } else if (choice == '8') {
+        } else if (choice == '5') {
             run_shannon_encoding(DB_FILE, SHANNON_PACKED_FILE);
         }
     }
