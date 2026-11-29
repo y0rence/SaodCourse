@@ -18,11 +18,10 @@ typedef struct {
     int len;
 } ShannonSymbol;
 
-#define PAGE_SIZE 20 /* сколько записей показывать на одной странице */
-#define FIO_COL 32   /* ширина колонки ФИО в выводе */
-#define POS_COL 25   /* ширина колонки Должность в выводе */
-// удалить  пробелы в конце строки
-//  Удаляет пробелы в конце строки.
+#define PAGE_SIZE 20
+#define FIO_COL 32
+#define POS_COL 25
+
 void rtrim(char *s) {
     int len = (int)strlen(s);
     while (len > 0 && s[len - 1] == ' ')
@@ -30,7 +29,6 @@ void rtrim(char *s) {
     s[len] = '\0';
 }
 
-// Преобразует строку из CP866 в UTF-8.
 void cp866_to_utf8(const char *src, char *dst, int dst_size) {
     iconv_t cd = iconv_open("UTF-8", "CP866");
 
@@ -45,7 +43,6 @@ void cp866_to_utf8(const char *src, char *dst, int dst_size) {
     iconv_close(cd);
 }
 
-// Преобразует строку из UTF-8 в CP866.
 void utf8_to_cp866(const char *src, char *dst, int dst_size) {
     iconv_t cd = iconv_open("CP866", "UTF-8");
 
@@ -60,7 +57,6 @@ void utf8_to_cp866(const char *src, char *dst, int dst_size) {
     iconv_close(cd);
 }
 
-// Сравнивает две строки посимвольно.
 int my_strcmp(const char *a, const char *b) {
     int i = 0;
 
@@ -72,7 +68,6 @@ int my_strcmp(const char *a, const char *b) {
     return a[i] - b[i];
 }
 
-// Находит первое вхождение подстроки в строке.
 int my_strstr(const char *text, const char *pattern) {
     int i, j;
 
@@ -88,20 +83,18 @@ int my_strstr(const char *text, const char *pattern) {
     return -1;
 }
 
-// Извлекает день из даты рождения.
 int get_day(const char *birth) {
     return (birth[0] - '0') * 10 + (birth[1] - '0');
 }
-// Извлекает месяц из даты рождения.
+
 int get_month(const char *birth) {
     return (birth[3] - '0') * 10 + (birth[4] - '0');
 }
-// Извлекает год из даты рождения.
+
 int get_year(const char *birth) {
     return (birth[6] - '0') * 10 + (birth[7] - '0');
 }
 
-// Сравнивает сотрудников по дате рождения и ФИО.
 int cmp_workers(Worker *a, Worker *b) {
     int y1 = get_year(a->birth), y2 = get_year(b->birth);
     if (y1 != y2)
@@ -118,7 +111,6 @@ int cmp_workers(Worker *a, Worker *b) {
     return my_strcmp(a->fio, b->fio);
 }
 
-// Загружает записи сотрудников из бинарного файла.
 Worker *load_database(const char *filename, int *count) {
     FILE *f = fopen(filename, "rb");
     if (f == NULL) {
@@ -157,14 +149,12 @@ Worker *load_database(const char *filename, int *count) {
     return db;
 }
 
-// Меняет местами два указателя на записи.
 void swap_ptr(Worker **a, Worker **b) {
     Worker *t = *a;
     *a = *b;
     *b = t;
 }
 
-// Сортирует указатели на записи быстрой сортировкой Хоара.
 void quick_sort_hoare(Worker **idx, int L, int R) {
     Worker *x = idx[(L + R) / 2];
     int i = L, j = R;
@@ -188,7 +178,6 @@ void quick_sort_hoare(Worker **idx, int L, int R) {
         quick_sort_hoare(idx, i, R);
 }
 
-// Подсчитывает количество символов в строке UTF-8.
 int utf8_len(const char *s) {
     int len = 0;
     int i;
@@ -200,7 +189,6 @@ int utf8_len(const char *s) {
     return len;
 }
 
-// Выводит строку с дополнением пробелами до заданной ширины.
 void print_padded(const char *s, int width) {
     int len = utf8_len(s);
     int i;
@@ -210,7 +198,6 @@ void print_padded(const char *s, int width) {
         printf(" ");
 }
 
-// Выводит заголовок таблицы сотрудников.
 void print_header(void) {
     printf("%3s | ", "#");
     print_padded("ФИО сотрудника", FIO_COL);
@@ -227,7 +214,6 @@ void print_header(void) {
     printf("+-----------\n");
 }
 
-// Выводит одну запись сотрудника в таблицу.
 void print_worker(int num, Worker *w) {
     char fio_utf8[128];
     char pos_utf8[128];
@@ -242,7 +228,6 @@ void print_worker(int num, Worker *w) {
     printf(" | %s\n", w->birth);
 }
 
-// Очищает остаток ввода до конца строки.
 void flush_stdin(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF)
@@ -253,15 +238,14 @@ struct TNode;
 void search_tree_by_fio(struct TNode *root);
 void build_tree_from_records(Worker **idx, int n);
 
-// Показывает записи постранично; z строит дерево, f запускает поиск в дереве.
 void view_pages(Worker **idx, int n, const char *title, const char *key_info,
                 struct TNode *search_root = NULL, int allow_tree_build = 0) {
-    int pages = (n + PAGE_SIZE - 1) / PAGE_SIZE; // Общее количество страниц.
-    int page = 0;                                // Номер текущей страницы, начиная с нуля.
+    int pages = (n + PAGE_SIZE - 1) / PAGE_SIZE;
+    int page = 0;
 
     while (1) {
-        int start = page * PAGE_SIZE; // Индекс первой записи текущей страницы.
-        int end = start + PAGE_SIZE;  // Индекс за последней записью страницы.
+        int start = page * PAGE_SIZE;
+        int end = start + PAGE_SIZE;
         if (end > n)
             end = n;
 
@@ -282,7 +266,7 @@ void view_pages(Worker **idx, int n, const char *title, const char *key_info,
         else
             printf("\nn - вперёд, p - назад, q - выход: ");
 
-        int cmd = getchar(); // Команда пользователя: n, p, q, z или f.
+        int cmd = getchar();
         flush_stdin();
 
         if (cmd == 'q' || cmd == 'Q' || cmd == EOF)
@@ -303,32 +287,20 @@ void view_pages(Worker **idx, int n, const char *title, const char *key_info,
 }
 
 struct QueueNode {
-    Worker *rec;     // Указатель на запись сотрудника в основной базе.
-    QueueNode *next; // Адрес следующего узла очереди.
+    Worker *rec;
+    QueueNode *next;
 };
 
 struct Queue {
-    QueueNode *head; // Первый элемент очереди.
-    QueueNode *tail; // Последний элемент очереди.
+    QueueNode *head;
+    QueueNode *tail;
 };
 
-// Инициализирует пустую очередь.
 void queue_init(Queue *q) {
     q->head = NULL;
     q->tail = NULL;
 }
 
-/* Алгоритм на псевдокоде (методичка, стр. 29-30,
-   "Добавление элемента по адресу p в очередь"):
-   1) p->Next := NIL
-   2) IF (Head <> NIL) Tail->Next := p
-          ELSE Head := p
-      FI
-   3) Tail := p
-
-   Добавляет запись rec в конец очереди. Сама запись в очередь не
-   копируется - в узле хранится только указатель на неё в базе. */
-// Добавляет указатель на запись в конец очереди.
 void queue_push(Queue *q, Worker *rec) {
     QueueNode *p = (QueueNode *)malloc(sizeof(QueueNode));
     p->rec = rec;
@@ -342,7 +314,6 @@ void queue_push(Queue *q, Worker *rec) {
     q->tail = p;
 }
 
-// Подсчитывает количество элементов в очереди.
 int queue_count(Queue *q) {
     int count = 0;
     QueueNode *p = q->head;
@@ -355,7 +326,6 @@ int queue_count(Queue *q) {
     return count;
 }
 
-// Освобождает узлы очереди.
 void queue_free(Queue *q) {
     QueueNode *p = q->head;
 
@@ -369,7 +339,6 @@ void queue_free(Queue *q) {
     q->tail = NULL;
 }
 
-// Выводит результат поиска из очереди постранично.
 void show_queue_result(Queue *q, const char *title, const char *not_found_msg,
                        int allow_tree_build = 0) {
     int count = queue_count(q);
@@ -382,10 +351,9 @@ void show_queue_result(Queue *q, const char *title, const char *not_found_msg,
 
     printf("Найдено записей: %d\n", count);
 
-    Worker **q_idx =
-        (Worker **)malloc(count * sizeof(Worker *)); // Массив указателей для постраничного вывода.
-    QueueNode *node = q->head;                       // Текущий узел при обходе очереди.
-    int i = 0;                                       // Индекс следующей ячейки массива.
+    Worker **q_idx = (Worker **)malloc(count * sizeof(Worker *));
+    QueueNode *node = q->head;
+    int i = 0;
     while (node != NULL) {
         q_idx[i] = node->rec;
         i++;
@@ -398,23 +366,13 @@ void show_queue_result(Queue *q, const char *title, const char *not_found_msg,
     queue_free(q);
 }
 
-/* Алгоритм на псевдокоде (двоичный поиск):
-   L:=1, R:=n, Найден:=нет
-   DO (L<=R)
-       m:=(L+R)/2
-       IF (a[m]=X) Найден:=да OD FI
-       IF (a[m]<X) L:=m+1
-           ELSE R:=m-1
-       FI
-   OD */
-// Выполняет двоичный поиск записи по году рождения.
 Worker **binary_search_year(Worker **idx, int n, int year) {
-    Worker **lo = idx;         // Левая граница текущего диапазона поиска.
-    Worker **hi = idx + n - 1; // Правая граница текущего диапазона поиска.
+    Worker **lo = idx;
+    Worker **hi = idx + n - 1;
 
     while (lo <= hi) {
-        Worker **mid = lo + (hi - lo) / 2; // Середина текущего диапазона.
-        int y = get_year((*mid)->birth);   // Год рождения в средней записи.
+        Worker **mid = lo + (hi - lo) / 2;
+        int y = get_year((*mid)->birth);
 
         if (y == year)
             return mid;
@@ -428,12 +386,6 @@ Worker **binary_search_year(Worker **idx, int n, int year) {
     return NULL;
 }
 
-/* поиск по дате рождения с гибкой точностью - можно ввести:
-     46            -> только год
-     08 46         -> месяц и год
-     08 03 46      -> день, месяц и год
-*/
-// Ищет сотрудников по году, месяцу или полной дате рождения.
 void search_by_date(Worker **idx, int n) {
     char line[64];
 
@@ -443,11 +395,10 @@ void search_by_date(Worker **idx, int n) {
 
     fgets(line, sizeof(line), stdin);
 
-    int v1 = -1, v2 = -1, v3 = -1; // Числа, введённые пользователем.
-    int parts = sscanf(line, "%d %d %d", &v1, &v2,
-                       &v3); // Количество успешно считанных чисел.
+    int v1 = -1, v2 = -1, v3 = -1;
+    int parts = sscanf(line, "%d %d %d", &v1, &v2, &v3);
 
-    int year, month, day; // Части даты, по которым выполняется поиск.
+    int year, month, day;
 
     if (parts == 1) {
         year = v1;
@@ -473,11 +424,11 @@ void search_by_date(Worker **idx, int n) {
         return;
     }
 
-    Worker **first = pos; // Начало диапазона записей с искомым годом.
+    Worker **first = pos;
     while (first > idx && get_year((*(first - 1))->birth) == year)
         first--;
 
-    Worker **last = pos; // Конец диапазона записей с искомым годом.
+    Worker **last = pos;
     while (last < idx + n - 1 && get_year((*(last + 1))->birth) == year)
         last++;
 
@@ -506,126 +457,23 @@ void search_by_date(Worker **idx, int n) {
     show_queue_result(&q, title, "Записей с такой датой рождения не найдено.", 1);
 }
 
-// Ищет сотрудников по ФИО или его части.
-void search_by_fio(Worker **idx, int n) {
-    char line[128];        // Строка, введённая пользователем.
-    char query_cp866[128]; // Введённый запрос в кодировке базы CP866.
-
-    printf("\nПример: Иванов Иван Иванович (можно и часть ФИО, "
-           "например просто \"Иванов\")\n");
-    printf("Введите ФИО для поиска: ");
-
-    fgets(line, sizeof(line), stdin);
-
-    int len = (int)strlen(line);
-    if (len > 0 && line[len - 1] == '\n')
-        line[len - 1] = '\0';
-
-    utf8_to_cp866(line, query_cp866, sizeof(query_cp866));
-    Queue q; // Очередь сотрудников, найденных по ФИО.
-    queue_init(&q);
-
-    int i; // Индекс записи при просмотре базы.
-    for (i = 0; i < n; i++)
-        if (my_strstr(idx[i]->fio, query_cp866) != -1)
-            queue_push(&q, idx[i]);
-
-    char title[192];
-    snprintf(title, sizeof(title), "Очередь: записи с ФИО \"%s\"", line);
-
-    char not_found[192];
-    snprintf(not_found, sizeof(not_found), "Записей с ФИО \"%s\" не найдено.", line);
-
-    show_queue_result(&q, title, not_found);
-}
-
-// Ищет сотрудников по должности или её части.
-void search_by_position(Worker **idx, int n) {
-    char line[128];        // Строка, введённая пользователем.
-    char query_cp866[128]; // Введённый запрос в кодировке базы CP866.
-
-    printf("\nПример: инженер (можно и часть должности, например "
-           "просто \"начальник\")\n");
-    printf("Введите должность для поиска: ");
-
-    fgets(line, sizeof(line), stdin);
-
-    int len = (int)strlen(line);
-    if (len > 0 && line[len - 1] == '\n')
-        line[len - 1] = '\0';
-
-    utf8_to_cp866(line, query_cp866, sizeof(query_cp866));
-
-    Queue q;
-    queue_init(&q);
-
-    int i;
-    for (i = 0; i < n; i++)
-        if (my_strstr(idx[i]->position, query_cp866) != -1)
-            queue_push(&q, idx[i]);
-
-    char title[192];
-    snprintf(title, sizeof(title), "Очередь: записи с должностью \"%s\"", line);
-
-    char not_found[192];
-    snprintf(not_found, sizeof(not_found), "Записей с должностью \"%s\" не найдено.", line);
-
-    show_queue_result(&q, title, not_found);
-}
-
-// Ищет сотрудников по номеру отдела.
-void search_by_dept(Worker **idx, int n) {
-    char line[32];
-
-    printf("\nПример: 130 (номер отдела)\n");
-    printf("Введите номер отдела для поиска: ");
-
-    fgets(line, sizeof(line), stdin);
-
-    int dept;
-    if (sscanf(line, "%d", &dept) != 1) {
-        printf("Не понял ввод - нужно ввести число.\n");
-        return;
-    }
-
-    Queue q;
-    queue_init(&q);
-
-    int i;
-    for (i = 0; i < n; i++)
-        if (idx[i]->dept == dept)
-            queue_push(&q, idx[i]);
-
-    char title[64];
-    snprintf(title, sizeof(title), "Очередь: записи отдела %d", dept);
-
-    char not_found[64];
-    snprintf(not_found, sizeof(not_found), "Записей с отделом %d не найдено.", dept);
-
-    show_queue_result(&q, title, not_found);
-}
-
-/* ДБД - двоичное Б-дерево      */
 struct TNode {
-    Worker *rec;  // Указатель на сотрудника, хранящегося в узле.
-    TNode *Left;  // Левый потомок.
-    TNode *Right; // Правый потомок.
-    int Balance;  /* 1 - правая ссылка горизонтальная (на той же странице), 0 -
-                     вертикальная */
+    Worker *rec;
+    TNode *Left;
+    TNode *Right;
+    int Balance;
 };
 
 struct TStats {
-    int size;       // Количество узлов дерева.
-    long sum;       // Сумма годов рождения во всех узлах.
-    int height;     // Максимальная глубина дерева.
-    long depth_sum; // Сумма глубин всех узлов.
+    int size;
+    long sum;
+    int height;
+    long depth_sum;
 };
 
-// VR - рост дерева по вертикали, HR - по горизонтали
 int VR, HR;
 TNode *TRoot = NULL;
 
-// Рекурсивно вставляет запись в ДБД с балансировкой.
 void tree_add(Worker *rec, TNode **p) {
     if (*p == NULL) {
         *p = (TNode *)malloc(sizeof(TNode));
@@ -638,7 +486,7 @@ void tree_add(Worker *rec, TNode **p) {
         tree_add(rec, &(*p)->Left);
         if (VR) {
             if ((*p)->Balance == 0) {
-                TNode *q = (*p)->Left; // Временный указатель для поворота вправо.
+                TNode *q = (*p)->Left;
                 (*p)->Left = q->Right;
                 q->Right = *p;
                 *p = q;
@@ -660,7 +508,7 @@ void tree_add(Worker *rec, TNode **p) {
             HR = 1;
         } else if (HR) {
             if ((*p)->Balance > 0) {
-                TNode *q = (*p)->Right; // Временный указатель для поворота влево.
+                TNode *q = (*p)->Right;
                 (*p)->Right = q->Left;
                 (*p)->Balance = 0;
                 q->Balance = 0;
@@ -675,21 +523,18 @@ void tree_add(Worker *rec, TNode **p) {
     }
 }
 
-// Запускает вставку записи в корень ДБД.
 void tree_insert(Worker *rec) {
     VR = 1;
     HR = 1;
     tree_add(rec, &TRoot);
 }
 
-// Подсчитывает количество узлов дерева.
 int tree_count(TNode *p) {
     if (p == NULL)
         return 0;
     return 1 + tree_count(p->Left) + tree_count(p->Right);
 }
 
-// Собирает записи дерева при симметричном обходе.
 void tree_collect(TNode *p, Worker **out, int *k) {
     if (p == NULL)
         return;
@@ -699,9 +544,8 @@ void tree_collect(TNode *p, Worker **out, int *k) {
     tree_collect(p->Right, out, k);
 }
 
-// Сравнивает запрос с фамилией, то есть первой частью поля ФИО.
 int surname_equals(const char *fio, const char *surname) {
-    char current_surname[FIO_LEN + 1]; // Фамилия из записи сотрудника.
+    char current_surname[FIO_LEN + 1];
     int i = 0;
     while (fio[i] != '\0' && fio[i] != ' ' && i < FIO_LEN) {
         current_surname[i] = fio[i];
@@ -711,7 +555,6 @@ int surname_equals(const char *fio, const char *surname) {
     return my_strcmp(current_surname, surname) == 0;
 }
 
-// Ищет в дереве точное ФИО или точное совпадение по фамилии.
 void tree_find_fio(TNode *p, const char *query, Queue *q, int surname_only) {
     if (p == NULL)
         return;
@@ -725,10 +568,9 @@ void tree_find_fio(TNode *p, const char *query, Queue *q, int surname_only) {
     tree_find_fio(p->Right, query, q, surname_only);
 }
 
-// Запрашивает режим поиска: по полному ФИО или только по фамилии.
 void search_tree_by_fio(TNode *root) {
-    char line[128];        // Полное ФИО или фамилия, введённые пользователем.
-    char query_cp866[128]; // Запрос в кодировке записей базы.
+    char line[128];
+    char query_cp866[128];
     char title[192];
     int mode;
 
@@ -769,9 +611,7 @@ void search_tree_by_fio(TNode *root) {
     show_queue_result(&q, title, "В дереве нет записей по заданному запросу.");
 }
 
-// Собирает размер, сумму, высоту и глубины узлов дерева.
-void tree_stats(TNode *p, int depth,
-                TStats *st) { // depth — глубина текущего узла, st — собираемая статистика.
+void tree_stats(TNode *p, int depth, TStats *st) {
     if (p == NULL)
         return;
     st->size++;
@@ -783,9 +623,8 @@ void tree_stats(TNode *p, int depth,
     tree_stats(p->Right, depth + 1, st);
 }
 
-// Выводит основные характеристики дерева.
 void tree_print_report(TNode *root) {
-    TStats st = {0, 0, 0, 0}; // Обнуляем все показатели перед подсчётом.
+    TStats st = {0, 0, 0, 0};
     tree_stats(root, 1, &st);
 
     printf("размер:            %d\n", st.size);
@@ -794,7 +633,6 @@ void tree_print_report(TNode *root) {
     printf("средняя высота:    %.2f\n", (double)st.depth_sum / st.size);
 }
 
-// Рекурсивно освобождает память, занятую деревом.
 void tree_free(TNode *p) {
     if (p == NULL)
         return;
@@ -803,7 +641,6 @@ void tree_free(TNode *p) {
     free(p);
 }
 
-// Строит ДБД по ФИО из записей, найденных поиском по дате рождения.
 void build_tree_from_records(Worker **idx, int n) {
     TRoot = NULL;
 
@@ -826,10 +663,9 @@ void build_tree_from_records(Worker **idx, int n) {
     TRoot = NULL;
 }
 
-// Строит ДБД по ФИО из записей, найденных по ФИО.
 void build_tree_by_fio(Worker **idx, int n) {
-    char line[128];        // Строка, введённая пользователем.
-    char query_cp866[128]; // Введённый запрос в кодировке базы CP866.
+    char line[128];
+    char query_cp866[128];
 
     printf("\nПример: Иванов (часть ФИО - по найденным записям построим ДБД "
            "по ФИО)\n");
@@ -843,10 +679,10 @@ void build_tree_by_fio(Worker **idx, int n) {
 
     utf8_to_cp866(line, query_cp866, sizeof(query_cp866));
 
-    Queue q; // Очередь сотрудников, найденных по ФИО.
+    Queue q;
     queue_init(&q);
 
-    int i; // Индекс записи при просмотре базы.
+    int i;
     for (i = 0; i < n; i++)
         if (my_strstr(idx[i]->fio, query_cp866) != -1)
             queue_push(&q, idx[i]);
@@ -858,17 +694,16 @@ void build_tree_by_fio(Worker **idx, int n) {
     }
 
     TRoot = NULL;
-    QueueNode *node = q.head; // Текущий элемент очереди при построении дерева.
+    QueueNode *node = q.head;
     while (node != NULL) {
         tree_insert(node->rec);
         node = node->next;
     }
     queue_free(&q);
 
-    int count = tree_count(TRoot); // Количество узлов построенного дерева.
-    Worker **arr =
-        (Worker **)malloc(count * sizeof(Worker *)); // Массив для записей при обходе дерева.
-    int k = 0;                                       // Текущая позиция заполнения массива.
+    int count = tree_count(TRoot);
+    Worker **arr = (Worker **)malloc(count * sizeof(Worker *));
+    int k = 0;
     tree_collect(TRoot, arr, &k);
 
     printf("В дереве записей: %d\n", count);
@@ -880,7 +715,6 @@ void build_tree_by_fio(Worker **idx, int n) {
     TRoot = NULL;
 }
 
-// Загружает базу данных и запускает главное меню программы.
 long read_whole_file(const char *filename, unsigned char **out) {
     FILE *f = fopen(filename, "rb");
     if (f == NULL) {
@@ -1048,7 +882,6 @@ long shannon_encode(const unsigned char *buf, long size, const ShannonSymbol *ta
     if (out == NULL) {
         return -1;
     }
-    long long bit = 0;
     long out_pos = 0;
     unsigned char acc = 0;
     int nbits = 0;
@@ -1061,7 +894,6 @@ long shannon_encode(const unsigned char *buf, long size, const ShannonSymbol *ta
         for (i = 0; i < s->len; i++) {
             acc = (unsigned char)((acc << 1) | (s->code[i] - '0'));
             nbits++;
-            bit++;
             if (nbits == 8) {
                 out[out_pos++] = acc;
                 nbits = 0;
@@ -1142,10 +974,8 @@ int main(void) {
     }
 
     printf("Загружено записей: %d\n", n);
-    Worker **idx_orig =
-        (Worker **)malloc(n * sizeof(Worker *)); // Указатели в исходном порядке базы.
-    Worker **idx_sorted =
-        (Worker **)malloc(n * sizeof(Worker *)); // Отдельный массив указателей для сортировки.
+    Worker **idx_orig = (Worker **)malloc(n * sizeof(Worker *));
+    Worker **idx_sorted = (Worker **)malloc(n * sizeof(Worker *));
 
     int i;
     for (i = 0; i < n; i++) {
@@ -1154,16 +984,11 @@ int main(void) {
     }
 
     int sorted = 0;
-    /* отсортирован ли idx_sorted прямо сейчас */ // Не даёт сортировать
-                                                  // массив повторно.
 
     while (1) {
         printf("\n1 - посмотреть базу до сортировки\n");
         printf("2 - посмотреть базу после сортировки (метод Хоара)\n");
         printf("3 - поиск по дате рождения (год / месяц+год / день+месяц+год)\n");
-        printf("4 - поиск по ФИО (или части ФИО)\n");
-        printf("5 - поиск по должности (или части должности)\n");
-        printf("6 - поиск по номеру отдела\n");
         printf("7 - ДБД: дерево по ФИО из записей поиска по ФИО\n");
         printf("8 - кодирование базы: код Шеннона (E=2)\n");
         printf("0 - выход\n");
@@ -1192,12 +1017,6 @@ int main(void) {
                 sorted = 1;
             }
             search_by_date(idx_sorted, n);
-        } else if (choice == '4') {
-            search_by_fio(idx_sorted, n);
-        } else if (choice == '5') {
-            search_by_position(idx_sorted, n);
-        } else if (choice == '6') {
-            search_by_dept(idx_sorted, n);
         } else if (choice == '7') {
             build_tree_by_fio(idx_sorted, n);
         } else if (choice == '8') {
