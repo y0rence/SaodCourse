@@ -820,13 +820,33 @@ void shannon_symbol_text(unsigned char sym, char *out, int out_size) {
     }
 }
 
+int utf8_cells(const char *s) {
+    int cells = 0;
+    const unsigned char *p = (const unsigned char *)s;
+    while (*p) {
+        if ((*p & 0xC0) != 0x80)
+            cells++;
+        p++;
+    }
+    return cells;
+}
+
 void shannon_print_table(const ShannonSymbol *tab, int count) {
-    printf("%-10s %-16s %-14s %s\n", "Символ", "Вероятность", "Кодовое слово", "Длина");
+    int max_code = 14;
     int i;
+    for (i = 0; i < count; i++) {
+        if (tab[i].len > max_code)
+            max_code = tab[i].len;
+    }
+    printf("%-10s %-16s %-*s %s\n", "Символ", "Вероятность", max_code, "Кодовое слово", "Длина");
     for (i = 0; i < count; i++) {
         char text[16];
         shannon_symbol_text(tab[i].sym, text, (int)sizeof(text));
-        printf("%-10s %-16.8f %-14s %d\n", text, tab[i].prob, tab[i].code, tab[i].len);
+        int pad = 10 - utf8_cells(text);
+        if (pad < 0)
+            pad = 0;
+        printf("%s%*s %-16.8f %-*s %d\n", text, pad, "", tab[i].prob, max_code, tab[i].code,
+               tab[i].len);
     }
 }
 
