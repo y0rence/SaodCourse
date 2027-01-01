@@ -46,7 +46,7 @@ Saod_1course.sem2/
 ├── style.css          оформление витрины
 ├── assets/            стили и движок интерактивных страниц (lab.css, lab.js, gens/)
 ├── docs/              документация проекта
-├── scripts/           самопроверка страниц лаб (check-lab.js, run-steps.js)
+├── scripts/           самопроверка страниц лаб и сборка кода (check-lab.js, run-steps.js, build-all.js)
 ├── .clang-format      правила форматирования кода
 └── .gitignore         исключения: бинарники, скриншоты, служебные файлы
 ```
@@ -55,11 +55,20 @@ Saod_1course.sem2/
 
 Отдельная ветка на задачу, pull request даже для небольших улучшений,
 обязательные проверки перед слиянием — см. [CONTRIBUTING.md](CONTRIBUTING.md).
-Автоматически проверки запускает CI: [.github/workflows/checks.yml](.github/workflows/checks.yml).
+Автоматически проверки запускает CI: [.github/workflows/checks.yml](.github/workflows/checks.yml) —
+страницы лаб, стиль README и **сборка всех программ C/C++** (`gcc` и `clang`,
+с SFML 3 и CSFML).
 
 ## Как запустить
 
 Подробная установка компиляторов и SFML для Windows, macOS и Linux — [INSTALL.html](INSTALL.html) (текстовая версия: [INSTALL.md](INSTALL.md)).
 
 Программы компилируются любым компилятором C или C++ (`gcc`, `g++`, `clang`). Программы с графиками из 1 семестра используют **SFML 3** / **CSFML**. Точные команды — в README каждой папки.
+
+Собрать всё разом (без SFML — только консольные программы):
+
+```bash
+node scripts/build-all.js --only=std   # консольные
+node scripts/build-all.js              # всё, бинарники попадают в build/
+```
 

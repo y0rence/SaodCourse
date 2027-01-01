@@ -1,4 +1,4 @@
-name: "Проверки страниц лаб"
+name: "Проверки"
 
 on:
   push:
@@ -32,3 +32,40 @@ jobs:
 
       - name: "README не изменён чисткой"
         run: git diff --exit-code -- '**/README*.md'
+
+  build:
+    name: "Сборка C/C++"
+    # Ubuntu 26.04: в universe лежат SFML 3.0.2 и CSFML 3.0.0
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            cxx: g++
+          - cc: clang
+            cxx: clang++
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: "Зависимости: SFML и CSFML"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsfml-dev libcsfml-dev
+          dpkg-query -W -f='${Package} ${Version}\n' libsfml-dev libcsfml-dev
+
+      - name: "Консольные программы (${{ matrix.cc }})"
+        run: node scripts/build-all.js --only=std
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+
+      - name: "Программы с графикой (${{ matrix.cc }})"
+        run: node scripts/build-all.js --only=graphics
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}

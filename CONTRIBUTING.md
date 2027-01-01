@@ -35,9 +35,17 @@ node scripts/check-lab.js $(find . -name lab.html | sort)
 node scripts/run-steps.js $(find . -name lab.html | sort)
 
 python3 scripts/readme-monochrome.py   # README без изменений = стиль соблюдён
+
+node scripts/build-all.js --only=std    # консольные программы, SFML не нужен
+node scripts/build-all.js               # всё, включая графику (нужны SFML 3 и CSFML)
 ```
 
-Все 26 страниц `lab.html` должны дать `✓` в обоих скриптах: `run-steps.js`
+Скрипт сборки находит все `.c` и `.cpp`, определяет по заголовкам, нужен ли
+SFML, и собирает каждый файл в `build/` (каталог в `.gitignore`). Компилятор
+задаётся через `CC`/`CXX`, каталог — через `BUILD_DIR`, корень SFML — через
+`SFML_PREFIX`. `--list` показывает разбор файлов, `--dry-run` — команды.
+
+Все 29 страниц `lab.html` должны дать `✓` в обоих скриптах: `run-steps.js`
 помимо прогона шагов сверяет теги строк кода с тегами шагов — если вы
 добавили шаг с новым тегом, промаркируйте строку в `pseudo` или `file.lines`.
 
